@@ -84,5 +84,11 @@ Future<void> init() async {
 
   // ========== CHAT FEATURE ==========
   // BLoC
-  sl.registerFactory(() => ChatBloc());
+ sl.registerFactory(() => ChatBloc(
+  getChatRoomsUseCase: sl(),
+  getMessagesUseCase: sl(),
+  sendMessageUseCase: sl(),
+  chatRepository: sl(),
+));
+
 }

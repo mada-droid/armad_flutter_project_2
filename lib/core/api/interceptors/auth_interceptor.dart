@@ -24,8 +24,12 @@ class AuthInterceptor extends Interceptor {
       final refreshed = await _refreshToken();
       if (refreshed) {
         // Retry the request
-        final response = await Dio().fetch(err.requestOptions);
-        return handler.resolve(response);
+        try {
+          final response = await Dio().fetch(err.requestOptions);
+          return handler.resolve(response);
+        } catch (e) {
+          handler.next(err);
+        }
       }
     }
     handler.next(err);

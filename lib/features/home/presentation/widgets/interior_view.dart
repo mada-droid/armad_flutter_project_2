@@ -1,3 +1,4 @@
+// FILE: lib/features/home/presentation/widgets/interior_view.dart (REDESIGNED)
 import 'package:flutter/material.dart';
 import 'dart:ui';
 import '../../../../core/widgets/glass_button.dart';
@@ -14,7 +15,7 @@ class InteriorView extends StatelessWidget {
 
     return Stack(
       children: [
-        // Back Button
+        // Back Button (Top Left)
         Positioned(
           top: 20,
           left: 20,
@@ -26,58 +27,172 @@ class InteriorView extends StatelessWidget {
             isFullWidth: false,
           ),
         ),
-        // Service Buttons - ADJUST THESE POSITIONS
+
+        // CIRCULAR ICON BUTTONS OVERLAY
+        // Kitchen Area - Refrigerator (Left Side)
         Positioned(
           left: screenWidth * 0.12,
           top: screenHeight * 0.48,
-          child: _ServiceButton(text: 'Fridge', icon: Icons.kitchen_outlined),
+          child: _CircularServiceButton(
+            icon: Icons.kitchen_outlined,
+            label: 'Fridge',
+            onTap: () => _onServiceTap(context, 'Refrigerator'),
+          ),
         ),
+
+        // Stove/Oven (Kitchen - Left)
         Positioned(
-          left: screenWidth * 0.05,
-          top: screenHeight * 0.55,
-          child: _ServiceButton(
-              text: 'Stove', icon: Icons.local_fire_department_outlined),
+          left: screenWidth * 0.06,
+          top: screenHeight * 0.56,
+          child: _CircularServiceButton(
+            icon: Icons.local_fire_department_outlined,
+            label: 'Stove',
+            onTap: () => _onServiceTap(context, 'Stove'),
+          ),
         ),
+
+        // Washing Machine (Kitchen - Left Bottom)
         Positioned(
           left: screenWidth * 0.08,
-          top: screenHeight * 0.63,
-          child: _ServiceButton(
-              text: 'Washer', icon: Icons.local_laundry_service_outlined),
+          top: screenHeight * 0.64,
+          child: _CircularServiceButton(
+            icon: Icons.local_laundry_service_outlined,
+            label: 'Washer',
+            onTap: () => _onServiceTap(context, 'Washing Machine'),
+          ),
         ),
+
+        // Kitchen Hood/Ventilation (Top Kitchen)
+        Positioned(
+          left: screenWidth * 0.18,
+          top: screenHeight * 0.42,
+          child: _CircularServiceButton(
+            icon: Icons.air_outlined,
+            label: 'Hood',
+            onTap: () => _onServiceTap(context, 'Ventilation'),
+          ),
+        ),
+
+        // Bathtub/Plumbing (Center)
         Positioned(
           left: screenWidth * 0.35,
           top: screenHeight * 0.50,
-          child: _ServiceButton(text: 'Plumbing', icon: Icons.plumbing_outlined),
+          child: _CircularServiceButton(
+            icon: Icons.plumbing_outlined,
+            label: 'Plumbing',
+            onTap: () => _onServiceTap(context, 'Plumbing'),
+          ),
         ),
+
+        // Shower/Glass (Center-Top)
         Positioned(
-          left: screenWidth * 0.45,
-          top: screenHeight * 0.28,
-          child:
-              _ServiceButton(text: 'Electrical', icon: Icons.lightbulb_outline),
+          left: screenWidth * 0.38,
+          top: screenHeight * 0.40,
+          child: _CircularServiceButton(
+            icon: Icons.shower_outlined,
+            label: 'Shower',
+            onTap: () => _onServiceTap(context, 'Shower'),
+          ),
         ),
+
+        // Ceiling Lights (Center Top)
+        Positioned(
+          left: screenWidth * 0.46,
+          top: screenHeight * 0.28,
+          child: _CircularServiceButton(
+            icon: Icons.lightbulb_outline,
+            label: 'Lights',
+            onTap: () => _onServiceTap(context, 'Electrical'),
+          ),
+        ),
+
+        // TV/Entertainment (Center-Right)
         Positioned(
           left: screenWidth * 0.52,
           top: screenHeight * 0.58,
-          child: _ServiceButton(text: 'TV Mount', icon: Icons.tv_outlined),
+          child: _CircularServiceButton(
+            icon: Icons.tv_outlined,
+            label: 'TV',
+            onTap: () => _onServiceTap(context, 'TV Mount'),
+          ),
         ),
+
+        // AC/HVAC Unit (Right Wall - Upper)
         Positioned(
           right: screenWidth * 0.12,
-          top: screenHeight * 0.35,
-          child: _ServiceButton(text: 'HVAC', icon: Icons.ac_unit_outlined),
+          top: screenHeight * 0.36,
+          child: _CircularServiceButton(
+            icon: Icons.ac_unit_outlined,
+            label: 'HVAC',
+            onTap: () => _onServiceTap(context, 'HVAC'),
+          ),
         ),
+
+        // Window (Right Wall)
         Positioned(
-          right: screenWidth * 0.15,
-          top: screenHeight * 0.62,
-          child: _ServiceButton(text: 'Furniture', icon: Icons.chair_outlined),
+          right: screenWidth * 0.08,
+          top: screenHeight * 0.48,
+          child: _CircularServiceButton(
+            icon: Icons.window_outlined,
+            label: 'Windows',
+            onTap: () => _onServiceTap(context, 'Windows'),
+          ),
         ),
-        // View All Services Button
+
+        // Bed/Furniture (Right Side)
+        Positioned(
+          right: screenWidth * 0.16,
+          top: screenHeight * 0.62,
+          child: _CircularServiceButton(
+            icon: Icons.bed_outlined,
+            label: 'Bed',
+            onTap: () => _onServiceTap(context, 'Furniture'),
+          ),
+        ),
+
+        // Nightstand/Dresser (Right Bottom)
+        Positioned(
+          right: screenWidth * 0.06,
+          top: screenHeight * 0.70,
+          child: _CircularServiceButton(
+            icon: Icons.chair_outlined,
+            label: 'Furniture',
+            onTap: () => _onServiceTap(context, 'Carpentry'),
+          ),
+        ),
+
+        // Flooring (Bottom Center)
+        Positioned(
+          left: screenWidth * 0.42,
+          bottom: screenHeight * 0.18,
+          child: _CircularServiceButton(
+            icon: Icons.layers_outlined,
+            label: 'Flooring',
+            onTap: () => _onServiceTap(context, 'Flooring'),
+          ),
+        ),
+
+        // Ceiling Fan (If visible)
+        Positioned(
+          left: screenWidth * 0.60,
+          top: screenHeight * 0.32,
+          child: _CircularServiceButton(
+            icon: Icons.mode_fan_off_outlined,
+            label: 'Fan',
+            onTap: () => _onServiceTap(context, 'Ceiling Fan'),
+          ),
+        ),
+
+        // View All Services Button (Bottom - Full Width)
         Positioned(
           bottom: 40,
           left: 20,
           right: 20,
           child: GlassButton(
             text: 'View All Services',
-            onPressed: () {},
+            onPressed: () {
+              // Navigate to all services
+            },
             isPrimary: true,
             icon: Icons.grid_view_outlined,
           ),
@@ -85,70 +200,107 @@ class InteriorView extends StatelessWidget {
       ],
     );
   }
+
+  void _onServiceTap(BuildContext context, String service) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('$service service selected'),
+        duration: const Duration(seconds: 1),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+    // TODO: Navigate to service-specific page or post job with pre-filled category
+  }
 }
 
-class _ServiceButton extends StatelessWidget {
-  final String text;
+// Circular Service Button Widget
+class _CircularServiceButton extends StatelessWidget {
   final IconData icon;
+  final String label;
+  final VoidCallback onTap;
 
-  const _ServiceButton({required this.text, required this.icon});
+  const _CircularServiceButton({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('$text service selected'),
-            duration: const Duration(seconds: 1),
-          ),
-        );
-      },
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(12),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  Colors.white.withOpacity(0.25),
-                  Colors.white.withOpacity(0.15),
-                ],
-              ),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: Colors.white.withOpacity(0.3),
-                width: 1.5,
-              ),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(icon, color: Colors.white, size: 18),
-                const SizedBox(width: 6),
-                Text(
-                  text,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    shadows: [
-                      Shadow(
-                        blurRadius: 4.0,
-                        color: Colors.black26,
-                        offset: Offset(1, 1),
-                      ),
+      onTap: onTap,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // Circular Glass Button
+          ClipOval(
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+              child: Container(
+                width: 56,
+                height: 56,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      Colors.white.withOpacity(0.3),
+                      Colors.white.withOpacity(0.1),
                     ],
                   ),
+                  border: Border.all(
+                    color: Colors.white.withOpacity(0.3),
+                    width: 2,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.1),
+                      blurRadius: 8,
+                      spreadRadius: 1,
+                    ),
+                  ],
                 ),
-              ],
+                child: Icon(
+                  icon,
+                  color: Colors.white,
+                  size: 28,
+                  shadows: const [
+                    Shadow(
+                      blurRadius: 4.0,
+                      color: Colors.black26,
+                      offset: Offset(1, 1),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
-        ),
+          const SizedBox(height: 4),
+          // Label with background
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            decoration: BoxDecoration(
+              color: Colors.black.withOpacity(0.6),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Text(
+              label,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                shadows: [
+                  Shadow(
+                    blurRadius: 4.0,
+                    color: Colors.black26,
+                    offset: Offset(1, 1),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

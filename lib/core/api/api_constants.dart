@@ -1,5 +1,6 @@
 class ApiConstants {
   static const String baseUrl = 'http://localhost:8080/api';
+  static const String websocketUrl = 'ws://localhost:8089'; // ADD THIS
   
   // Auth endpoints
   static const String login = '/auth/login';
@@ -22,6 +23,10 @@ class ApiConstants {
   static const String submitOffer = '/offers';
   static const String acceptOffer = '/offers/{id}/accept';
   
+  // AI Analysis endpoints (NEW)
+  static const String analyzeImage = '/ai/analyze-image';
+  static const String analyzeVideo = '/ai/analyze-video';
+
   // Chat endpoints
   static const String chatMessages = '/chat/messages';
   static const String sendMessage = '/chat/messages';
