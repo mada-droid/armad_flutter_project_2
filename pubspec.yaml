@@ -45,6 +45,7 @@ dependencies:
   # Location
   geolocator: ^10.1.0
   google_maps_flutter: ^2.5.0
+  geocoding: ^3.0.0
 
   # Push Notifications
   firebase_core: ^2.24.2

@@ -3,6 +3,16 @@
 <plist version="1.0">
 <dict>
 	    <!-- Add these permissions -->
+
+	<key>NSCameraUsageDescription</key>
+	<string>We need camera access to take photos of issues</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>We need photo library access to upload images</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>We need your location to find nearby handymen</string>
+	<key>NSLocationAlwaysUsageDescription</key>
+	<string>We need your location to show nearby handymen</string>
+
     <key>NSCameraUsageDescription</key>
     <string>We need camera access to take photos of the issue</string>
     

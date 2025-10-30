@@ -81,6 +81,7 @@ class LocationBloc extends Bloc<LocationEvent, LocationState> {
         latitude: event.latitude,
         longitude: event.longitude,
         timestamp: DateTime.now(),
+          address: 'unKnown Adress',
       );
       emit(NearbyHandymenLoaded(location, handymen));
     } catch (e) {

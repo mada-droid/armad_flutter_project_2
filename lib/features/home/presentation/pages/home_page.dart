@@ -16,6 +16,11 @@ class _HomePageState extends State<HomePage>
   bool _showInterior = false;
   late AnimationController _controller;
   late Animation<double> _animation;
+  bool _imagesPreloaded = false;
+
+  // Replace with your actual image URLs or use Image.asset for local images
+  final String exteriorImageUrl = 'https://via.placeholder.com/800x600/87CEEB/FFFFFF?text=Exterior';
+  final String interiorImageUrl = 'https://via.placeholder.com/800x600/F5DEB3/FFFFFF?text=Interior';
 
   @override
   void initState() {
@@ -28,6 +33,19 @@ class _HomePageState extends State<HomePage>
       parent: _controller,
       curve: Curves.easeInOutCubic,
     );
+
+    // Preload images to avoid lag
+    _preloadImages();
+  }
+
+  Future<void> _preloadImages() async {
+    await Future.wait([
+      precacheImage(NetworkImage(exteriorImageUrl), context),
+      precacheImage(NetworkImage(interiorImageUrl), context),
+    ]);
+    setState(() {
+      _imagesPreloaded = true;
+    });
   }
 
   @override
@@ -37,6 +55,8 @@ class _HomePageState extends State<HomePage>
   }
 
   void _toggleView(bool isIndoor) {
+    if (!_imagesPreloaded) return; // Don't allow transition until images are loaded
+    
     setState(() {
       _showInterior = isIndoor;
     });
@@ -49,6 +69,21 @@ class _HomePageState extends State<HomePage>
 
   @override
   Widget build(BuildContext context) {
+    if (!_imagesPreloaded) {
+      return Scaffold(
+        body: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const CircularProgressIndicator(),
+              const SizedBox(height: 16),
+              const Text('Loading...'),
+            ],
+          ),
+        ),
+      );
+    }
+
     return Scaffold(
       body: Stack(
         children: [
@@ -58,27 +93,24 @@ class _HomePageState extends State<HomePage>
             builder: (context, child) {
               return Stack(
                 children: [
-                  // Exterior Image
-                Container(
-                  decoration: const BoxDecoration(
-                    image: DecorationImage(
-                      image: AssetImage('assets/images/exterior.png'),
+                  // Exterior Image - Always rendered
+                  Positioned.fill(
+                    child: Image.network(
+                      exteriorImageUrl,
                       fit: BoxFit.contain,
+                      // Cached after preload, no loading widget needed
                     ),
                   ),
-                ),
                   // Interior Image with Wipe Effect
-                ClipRect(
-                  clipper: WipeClipper(_animation.value),
-                  child: Container(
-                    decoration: const BoxDecoration(
-                      image: DecorationImage(
-                        image: AssetImage('assets/images/interior.png'),
-                        fit: BoxFit.contain,
-                      ),
+                  ClipRect(
+                    clipper: WipeClipper(_animation.value),
+                    child: Image.network(
+                      interiorImageUrl,
+                      fit: BoxFit.contain,
+                      width: double.infinity,
+                      height: double.infinity,
                     ),
                   ),
-                ),
                 ],
               );
             },

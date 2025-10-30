@@ -1,72 +1,118 @@
 import 'package:geolocator/geolocator.dart';
+import 'package:geocoding/geocoding.dart';
+import 'package:dio/dio.dart';
+import '../../../../core/api/api_constants.dart';
+import '../models/nearby_handyman_model.dart';
 import '../../domain/entities/location.dart';
-import '../../domain/entities/nearby_handyman.dart';
+import 'package:geocoding/geocoding.dart';
 
-/// Abstract data source
+
 abstract class LocationDataSource {
   Future<UserLocation> getCurrentLocation();
-  Future<List<NearbyHandyman>> getNearbyHandymen(
-    double latitude,
-    double longitude, double radiusKm,
+  Future<String> getAddressFromCoordinates(double lat, double lng);
+  Future<bool> requestLocationPermission();
+  Future<void> updateUserLocation(double lat, double lng);
+  Future<List<NearbyHandymanModel>> getNearbyHandymen(
+    double lat,
+    double lng,
+    double radiusKm,
   );
-
-  Future<void> updateUserLocation(double lat, double lng) async {}
 }
 
-/// Implementation that interacts with actual location services / API
 class LocationDataSourceImpl implements LocationDataSource {
+  final Dio client; // CHANGED FROM 'dio' to 'client'
+
+  LocationDataSourceImpl({required this.client});
+
   @override
   Future<UserLocation> getCurrentLocation() async {
+    bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    if (!serviceEnabled) {
+      throw Exception('Location services are disabled');
+    }
+
+    LocationPermission permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
+      if (permission == LocationPermission.denied) {
+        throw Exception('Location permission denied');
+      }
+    }
+
+    if (permission == LocationPermission.deniedForever) {
+      throw Exception('Location permissions are permanently denied');
+    }
+
     final position = await Geolocator.getCurrentPosition(
       desiredAccuracy: LocationAccuracy.high,
+    );
+
+    final address = await getAddressFromCoordinates(
+      position.latitude,
+      position.longitude,
     );
 
     return UserLocation(
       latitude: position.latitude,
       longitude: position.longitude,
+      address: address,
       timestamp: DateTime.now(),
     );
   }
 
-  
   @override
-  Future<List<NearbyHandyman>> getNearbyHandymen(
-    double latitude,
-    double longitude, [
-    double radius = 5.0,
-  ]) async {
-    // TODO: Replace with your backend API call
-    print('Fetching handymen near ($latitude, $longitude) within $radius km...');
-    
-    return [
-      NearbyHandyman(
-        id: '1',
-        name: 'Ahmed the Electrician',
-        profileImage: null,
-        rating: 4.8,
-        completedJobs: 112,
-        distance: 1.4,
-        latitude: latitude + 0.002,
-        longitude: longitude + 0.003,
-        skills: ['Electrical', 'Maintenance'],
-      ),
-      NearbyHandyman(
-        id: '2',
-        name: 'Khaled the Plumber',
-        profileImage: null,
-        rating: 4.5,
-        completedJobs: 95,
-        distance: 2.0,
-        latitude: latitude - 0.001,
-        longitude: longitude - 0.002,
-        skills: ['Plumbing', 'Repair'],
-      ),
-    ];
+  Future<String> getAddressFromCoordinates(double lat, double lng) async {
+    try {
+      List<Placemark> placemarks = await placemarkFromCoordinates(lat, lng);
+      if (placemarks.isNotEmpty) {
+        final place = placemarks.first;
+        return '${place.street}, ${place.locality}, ${place.country}';
+      }
+      return 'Unknown location';
+    } catch (e) {
+      return 'Unable to get address';
+    }
   }
 
   @override
-  Future<void> updateUserLocation(double lat, double lng) {
-    // TODO: implement updateUserLocation
-    throw UnimplementedError();
+  Future<bool> requestLocationPermission() async {
+    LocationPermission permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
+    }
+    return permission != LocationPermission.denied &&
+        permission != LocationPermission.deniedForever;
+  }
+
+  @override
+  Future<void> updateUserLocation(double lat, double lng) async {
+    await client.post(
+      ApiConstants.updateLocation,
+      data: {
+        'latitude': lat,
+        'longitude': lng,
+        'timestamp': DateTime.now().toIso8601String(),
+      },
+    );
+  }
+
+  @override
+  Future<List<NearbyHandymanModel>> getNearbyHandymen(
+    double lat,
+    double lng,
+    double radiusKm,
+  ) async {
+    final response = await client.get(
+      ApiConstants.nearbyHandymen,
+      queryParameters: {
+        'latitude': lat,
+        'longitude': lng,
+        'radius': radiusKm,
+      },
+    );
+
+    return (response.data as List)
+        .map((json) => NearbyHandymanModel.fromJson(json))
+        .toList();
   }
 }
