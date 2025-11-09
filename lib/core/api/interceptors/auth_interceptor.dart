@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../api_constants.dart';
 
 class AuthInterceptor extends Interceptor {
   @override
@@ -43,7 +44,7 @@ class AuthInterceptor extends Interceptor {
       if (refreshToken == null) return false;
       
       final response = await Dio().post(
-        'http://localhost:8080/api/auth/refresh',
+        '${ApiConstants.baseUrl}/auth/refresh',
         data: {'refreshToken': refreshToken},
       );
       

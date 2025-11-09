@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../../../core/widgets/glass_button.dart';
 import '../../../../core/widgets/wipe_clipper.dart';
 import '../widgets/exterior_view.dart';
 import '../widgets/interior_view.dart';
+import '../widgets/exterior_outdoor_overlay.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({Key? key}) : super(key: key);
@@ -11,41 +13,57 @@ class HomePage extends StatefulWidget {
   State<HomePage> createState() => _HomePageState();
 }
 
+enum HomeViewMode { exterior, interior, outdoor }
+
 class _HomePageState extends State<HomePage>
     with SingleTickerProviderStateMixin {
-  bool _showInterior = false;
+  HomeViewMode _viewMode = HomeViewMode.exterior;
   late AnimationController _controller;
   late Animation<double> _animation;
-  bool _imagesPreloaded = false;
-
-  // Replace with your actual image URLs or use Image.asset for local images
-  final String exteriorImageUrl = 'https://via.placeholder.com/800x600/87CEEB/FFFFFF?text=Exterior';
-  final String interiorImageUrl = 'https://via.placeholder.com/800x600/F5DEB3/FFFFFF?text=Interior';
+  bool _imagesPreCached = false;
 
   @override
   void initState() {
     super.initState();
     _controller = AnimationController(
-      duration: const Duration(milliseconds: 1200),
+      duration: const Duration(milliseconds: 1000), // Reduced to 1s for snappier feel
       vsync: this,
     );
     _animation = CurvedAnimation(
       parent: _controller,
-      curve: Curves.easeInOutCubic,
+      curve: Curves.easeInOutQuart, // Smoother curve
     );
-
-    // Preload images to avoid lag
-    _preloadImages();
   }
 
-  Future<void> _preloadImages() async {
-    await Future.wait([
-      precacheImage(NetworkImage(exteriorImageUrl), context),
-      precacheImage(NetworkImage(interiorImageUrl), context),
-    ]);
-    setState(() {
-      _imagesPreloaded = true;
-    });
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_imagesPreCached) {
+      _precacheImages();
+    }
+  }
+
+  /// Pre-cache images for instant transitions (PERFORMANCE CRITICAL)
+  Future<void> _precacheImages() async {
+    try {
+      await Future.wait([
+        precacheImage(const AssetImage('assets/images/exterior.png'), context),
+        precacheImage(const AssetImage('assets/images/Interior.png'), context),
+        precacheImage(const AssetImage('assets/images/ARMAD_Logo.png'), context),
+      ]);
+      if (mounted) {
+        setState(() {
+          _imagesPreCached = true;
+        });
+      }
+    } catch (e) {
+      debugPrint('Error pre-caching images: $e');
+      if (mounted) {
+        setState(() {
+          _imagesPreCached = true; // Continue anyway
+        });
+      }
+    }
   }
 
   @override
@@ -54,79 +72,130 @@ class _HomePageState extends State<HomePage>
     super.dispose();
   }
 
-  void _toggleView(bool isIndoor) {
-    if (!_imagesPreloaded) return; // Don't allow transition until images are loaded
-    
+  void _setViewMode(HomeViewMode mode) {
+    if (_viewMode == mode) return; // Prevent redundant changes
+
+    // Haptic feedback for better UX
+    HapticFeedback.lightImpact();
+
     setState(() {
-      _showInterior = isIndoor;
+      _viewMode = mode;
     });
-    if (isIndoor) {
+
+    // Handle interior wipe animation
+    if (mode == HomeViewMode.interior) {
       _controller.forward();
-    } else {
+    } else if (_viewMode == HomeViewMode.exterior) {
       _controller.reverse();
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    if (!_imagesPreloaded) {
-      return Scaffold(
+    // Show loading indicator while images are pre-caching
+    if (!_imagesPreCached) {
+      return const Scaffold(
         body: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const CircularProgressIndicator(),
-              const SizedBox(height: 16),
-              const Text('Loading...'),
-            ],
-          ),
+          child: CircularProgressIndicator(),
         ),
       );
     }
 
     return Scaffold(
-      body: Stack(
-        children: [
-          // Background Images with Wipe Transition
-          AnimatedBuilder(
-            animation: _animation,
-            builder: (context, child) {
-              return Stack(
-                children: [
-                  // Exterior Image - Always rendered
-                  Positioned.fill(
-                    child: Image.network(
-                      exteriorImageUrl,
-                      fit: BoxFit.contain,
-                      // Cached after preload, no loading widget needed
-                    ),
+      body: RepaintBoundary( // Isolate expensive repaints
+        child: Stack(
+          children: [
+            // Base background gradient (always visible)
+            Positioned.fill(
+              child: Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: _viewMode == HomeViewMode.interior
+                        ? [
+                            const Color(0xFFF5DEB3), // Wheat for interior
+                            const Color(0xFFDEB887),
+                          ]
+                        : [
+                            const Color(0xFF87CEEB), // Sky blue for exterior/outdoor
+                            const Color(0xFFB0E0E6),
+                          ],
                   ),
-                  // Interior Image with Wipe Effect
-                  ClipRect(
-                    clipper: WipeClipper(_animation.value),
-                    child: Image.network(
-                      interiorImageUrl,
-                      fit: BoxFit.contain,
-                      width: double.infinity,
-                      height: double.infinity,
-                    ),
-                  ),
-                ],
-              );
-            },
-          ),
-          // Overlay Content
-          SafeArea(
-            child: AnimatedBuilder(
-              animation: _animation,
-              builder: (context, child) {
-                return _showInterior
-                    ? InteriorView(onBack: () => _toggleView(false))
-                    : ExteriorView(onIndoorSelected: () => _toggleView(true));
-              },
+                ),
+              ),
             ),
-          ),
-        ],
+            // Background Images with Wipe Transition (overlaid on gradient)
+            RepaintBoundary(
+              child: AnimatedBuilder(
+                animation: _animation,
+                builder: (context, child) {
+                  return Stack(
+                    children: [
+                      // Exterior Background Image
+                      Positioned.fill(
+                        child: Opacity(
+                          opacity: 0.7, // Semi-transparent to show gradient underneath
+                          child: Image.asset(
+                            'assets/images/exterior.png',
+                            fit: BoxFit.contain,
+                            alignment: Alignment.center,
+                            errorBuilder: (context, error, stackTrace) {
+                              debugPrint('Error loading exterior image: $error');
+                              return const SizedBox.shrink(); // Hide if image fails to load
+                            },
+                          ),
+                        ),
+                      ),
+                      // Interior Background with Wipe Effect
+                      ClipRect(
+                        clipper: WipeClipper(_animation.value),
+                        child: Opacity(
+                          opacity: 0.7, // Semi-transparent
+                          child: Image.asset(
+                            'assets/images/Interior.png',
+                            width: double.infinity,
+                            height: double.infinity,
+                            fit: BoxFit.contain,
+                            alignment: Alignment.center,
+                            errorBuilder: (context, error, stackTrace) {
+                              debugPrint('Error loading interior image: $error');
+                              return const SizedBox.shrink(); // Hide if image fails to load
+                            },
+                          ),
+                        ),
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ),
+            // Overlay Content
+            SafeArea(
+              child: AnimatedBuilder(
+                animation: _animation,
+                builder: (context, child) {
+                  switch (_viewMode) {
+                    case HomeViewMode.interior:
+                      return InteriorView(
+                        onBack: () => _setViewMode(HomeViewMode.exterior),
+                      );
+                    case HomeViewMode.outdoor:
+                      return ExteriorOutdoorOverlay(
+                        onBack: () => _setViewMode(HomeViewMode.exterior),
+                      );
+                    case HomeViewMode.exterior:
+                    default:
+                      return ExteriorView(
+                        onIndoorSelected: () => _setViewMode(HomeViewMode.interior),
+                        onOutdoorSelected: () => _setViewMode(HomeViewMode.outdoor),
+                      );
+                  }
+                },
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -1,9 +1,9 @@
 import '../../domain/entities/job.dart';
-import '../../domain/entities/offer.dart';
+import '../../domain/entities/bid.dart';
 import '../../domain/repositories/job_repository.dart';
 import '../datasources/job_remote_datasource.dart';
 import '../models/job_model.dart';
-import '../models/offer_model.dart';
+import '../models/bid_model.dart';
 
 class JobRepositoryImpl implements JobRepository {
   final JobRemoteDataSource remoteDataSource;
@@ -63,36 +63,36 @@ class JobRepositoryImpl implements JobRepository {
   }
 
   @override
-  Future<List<Offer>> getOffersForJob(String jobId) async {
-    return await remoteDataSource.getOffersForJob(jobId);
+  Future<List<Bid>> getBidsForJob(String jobId) async {
+    return await remoteDataSource.getBidsForJob(jobId);
   }
 
   @override
-  Future<Offer> submitOffer(Offer offer) async {
-    final offerModel = OfferModel(
-      id: offer.id,
-      jobId: offer.jobId,
-      handymanId: offer.handymanId,
-      handymanName: offer.handymanName,
-      handymanImage: offer.handymanImage,
-      proposedPrice: offer.proposedPrice,
-      message: offer.message,
-      status: offer.status,
-      createdAt: offer.createdAt,
-      rating: offer.rating,
-      completedJobs: offer.completedJobs,
+  Future<Bid> submitBid(Bid bid) async {
+    final bidModel = BidModel(
+      id: bid.id,
+      jobId: bid.jobId,
+      handymanId: bid.handymanId,
+      handymanName: bid.handymanName,
+      handymanImage: bid.handymanImage,
+      proposedPrice: bid.proposedPrice,
+      message: bid.message,
+      status: bid.status,
+      createdAt: bid.createdAt,
+      rating: bid.rating,
+      completedJobs: bid.completedJobs,
     );
-    return await remoteDataSource.submitOffer(offerModel);
+    return await remoteDataSource.submitBid(bidModel);
   }
 
   @override
-  Future<void> acceptOffer(String offerId) async {
-    await remoteDataSource.acceptOffer(offerId);
+  Future<void> acceptBid(String bidId) async {
+    await remoteDataSource.acceptBid(bidId);
   }
 
   @override
-  Future<void> rejectOffer(String offerId) async {
+  Future<void> rejectBid(String bidId) async {
     // TODO: Implement reject in remote datasource
-    throw UnimplementedError('Reject offer not implemented yet');
+    throw UnimplementedError('Reject bid not implemented yet');
   }
 }

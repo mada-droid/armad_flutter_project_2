@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../features/home/presentation/pages/home_page.dart';
+import '../features/home/presentation/pages/main_navigation_page.dart';
 import '../features/auth/presentation/pages/login_page.dart';
 import '../features/auth/presentation/pages/signup_page.dart';
 import '../features/job/presentation/pages/post_job_page.dart';
@@ -47,6 +48,7 @@ class WriteReviewPage extends StatelessWidget {
 
 class Routes {
   static const String home = '/';
+  static const String mainNavigation = '/main';
   static const String login = '/login';
   static const String signup = '/signup';
   static const String postJob = '/post-job';
@@ -64,7 +66,10 @@ class Routes {
     switch (settings.name) {
       case home:
         return MaterialPageRoute(builder: (_) => const HomePage());
-      
+
+      case mainNavigation:
+        return MaterialPageRoute(builder: (_) => const MainNavigationPage());
+
       case login:
         return MaterialPageRoute(builder: (_) => const LoginPage());
       

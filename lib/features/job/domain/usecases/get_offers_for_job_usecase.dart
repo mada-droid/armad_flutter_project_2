@@ -1,12 +1,12 @@
-import '../entities/offer.dart';
+import '../entities/bid.dart';
 import '../repositories/job_repository.dart';
 
-class GetOffersForJobUseCase {
+class GetBidsForJobUseCase {
   final JobRepository repository;
 
-  GetOffersForJobUseCase({required this.repository});
+  GetBidsForJobUseCase({required this.repository});
 
-  Future<List<Offer>> call(String jobId) async {
-    return await repository.getOffersForJob(jobId);
+  Future<List<Bid>> call(String jobId) async {
+    return await repository.getBidsForJob(jobId);
   }
 }

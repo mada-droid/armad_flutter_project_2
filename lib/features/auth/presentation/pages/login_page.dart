@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter/services.dart';
 import '../bloc/auth_bloc.dart';
 import '../../../../app/routes.dart';
 
@@ -12,12 +13,12 @@ class LoginPage extends StatefulWidget {
 
 class _LoginPageState extends State<LoginPage> {
   final _formKey = GlobalKey<FormState>();
-  final _emailController = TextEditingController();
+  final _phoneController = TextEditingController();
   final _passwordController = TextEditingController();
 
   @override
   void dispose() {
-    _emailController.dispose();
+    _phoneController.dispose();
     _passwordController.dispose();
     super.dispose();
   }
@@ -25,7 +26,7 @@ class _LoginPageState extends State<LoginPage> {
   void _login() {
     if (_formKey.currentState!.validate()) {
       context.read<AuthBloc>().add(
-            LoginEvent(_emailController.text, _passwordController.text),
+            LoginEvent(_phoneController.text.trim(), _passwordController.text),
           );
     }
   }
@@ -40,7 +41,7 @@ class _LoginPageState extends State<LoginPage> {
       body: BlocListener<AuthBloc, AuthState>(
         listener: (context, state) {
           if (state is Authenticated) {
-            Navigator.pushReplacementNamed(context, Routes.home);
+            Navigator.pushReplacementNamed(context, Routes.mainNavigation);
           } else if (state is AuthError) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(content: Text(state.message)),
@@ -77,16 +78,19 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                     const SizedBox(height: 40),
                     TextFormField(
-                      controller: _emailController,
+                      controller: _phoneController,
                       decoration: const InputDecoration(
-                        labelText: 'Email',
+                        labelText: 'Phone Number',
+                        hintText: '+201234567890',
                         border: OutlineInputBorder(),
-                        prefixIcon: Icon(Icons.email_outlined),
+                        prefixIcon: Icon(Icons.phone_outlined),
                       ),
-                      keyboardType: TextInputType.emailAddress,
+                      keyboardType: TextInputType.phone,
+                      inputFormatters: [
+                        FilteringTextInputFormatter.allow(RegExp(r'[0-9+]')),
+                      ],
                       validator: (value) {
-                        if (value?.isEmpty ?? true) return 'Email required';
-                        if (!value!.contains('@')) return 'Invalid email';
+                        if (value?.isEmpty ?? true) return 'Phone number required';
                         return null;
                       },
                     ),

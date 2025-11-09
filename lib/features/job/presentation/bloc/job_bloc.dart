@@ -1,6 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../domain/entities/job.dart';
-import '../../domain/entities/offer.dart';
+import '../../domain/entities/bid.dart';
 import '../../domain/usecases/post_job_usecase.dart';
 import '../../domain/usecases/get_jobs_usecase.dart';
 import '../../domain/usecases/accept_offer_usecase.dart';
@@ -24,14 +24,14 @@ class GetJobDetailsEvent extends JobEvent {
   GetJobDetailsEvent(this.jobId);
 }
 
-class GetOffersEvent extends JobEvent {
+class GetBidsEvent extends JobEvent {
   final String jobId;
-  GetOffersEvent(this.jobId);
+  GetBidsEvent(this.jobId);
 }
 
-class AcceptOfferEvent extends JobEvent {
-  final String offerId;
-  AcceptOfferEvent(this.offerId);
+class AcceptBidEvent extends JobEvent {
+  final String bidId;
+  AcceptBidEvent(this.bidId);
 }
 
 // States
@@ -56,12 +56,12 @@ class JobDetailsLoaded extends JobState {
   JobDetailsLoaded(this.job);
 }
 
-class OffersLoaded extends JobState {
-  final List<Offer> offers;
-  OffersLoaded(this.offers);
+class BidsLoaded extends JobState {
+  final List<Bid> bids;
+  BidsLoaded(this.bids);
 }
 
-class OfferAccepted extends JobState {}
+class BidAccepted extends JobState {}
 
 class JobError extends JobState {
   final String message;
@@ -72,16 +72,16 @@ class JobError extends JobState {
 class JobBloc extends Bloc<JobEvent, JobState> {
   final PostJobUseCase postJobUseCase;
   final GetJobsUseCase getJobsUseCase;
-  final AcceptOfferUseCase acceptOfferUseCase;
+  final AcceptOfferUseCase acceptBidUseCase;
 
   JobBloc({
     required this.postJobUseCase,
     required this.getJobsUseCase,
-    required this.acceptOfferUseCase,
+    required this.acceptBidUseCase,
   }) : super(JobInitial()) {
     on<PostJobEvent>(_onPostJob);
     on<GetJobsEvent>(_onGetJobs);
-    on<AcceptOfferEvent>(_onAcceptOffer);
+    on<AcceptBidEvent>(_onAcceptBid);
   }
 
   Future<void> _onPostJob(PostJobEvent event, Emitter<JobState> emit) async {
@@ -104,11 +104,11 @@ class JobBloc extends Bloc<JobEvent, JobState> {
     }
   }
 
-  Future<void> _onAcceptOffer(AcceptOfferEvent event, Emitter<JobState> emit) async {
+  Future<void> _onAcceptBid(AcceptBidEvent event, Emitter<JobState> emit) async {
     emit(JobLoading());
     try {
-      await acceptOfferUseCase(event.offerId);
-      emit(OfferAccepted());
+      await acceptBidUseCase(event.bidId);
+      emit(BidAccepted());
     } catch (e) {
       emit(JobError(e.toString()));
     }

@@ -6,7 +6,7 @@ class SignupUseCase {
 
   SignupUseCase({required this.repository});
 
-  Future<User> call(String email, String password, String name, UserType userType) async {
-    return await repository.signup(email, password, name, userType);
+  Future<User> call(String phoneNumber, String email, String password, String fullName, UserType userType) async {
+    return await repository.signup(phoneNumber, email, password, fullName, userType);
   }
 }

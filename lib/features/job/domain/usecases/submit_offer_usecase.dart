@@ -1,12 +1,12 @@
-import '../entities/offer.dart';
+import '../entities/bid.dart';
 import '../repositories/job_repository.dart';
 
-class SubmitOfferUseCase {
+class SubmitBidUseCase {
   final JobRepository repository;
 
-  SubmitOfferUseCase({required this.repository});
+  SubmitBidUseCase({required this.repository});
 
-  Future<Offer> call(Offer offer) async {
-    return await repository.submitOffer(offer);
+  Future<Bid> call(Bid bid) async {
+    return await repository.submitBid(bid);
   }
 }

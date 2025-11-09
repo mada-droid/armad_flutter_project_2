@@ -6,7 +6,7 @@ class LoginUseCase {
 
   LoginUseCase({required this.repository});
 
-  Future<User> call(String email, String password) async {
-    return await repository.login(email, password);
+  Future<User> call(String phoneNumber, String password) async {
+    return await repository.login(phoneNumber, password);
   }
 }

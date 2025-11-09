@@ -1,4 +1,4 @@
-import 'package:sani3y/features/chat/domain/entities/message.dart';
+import 'message.dart';
 
 class ChatRoom {
   final String id;

@@ -28,36 +28,69 @@ class JobModel extends Job {
         );
 
   factory JobModel.fromJson(Map<String, dynamic> json) {
+    // Backend sends city and governorate separately, combine them
+    final city = json['city'] ?? '';
+    final governorate = json['governorate'] ?? '';
+    final location = city.isNotEmpty
+        ? (governorate.isNotEmpty ? '$city, $governorate' : city)
+        : '';
+
     return JobModel(
       id: json['id'],
       title: json['title'],
       description: json['description'],
-      initialPrice: json['initialPrice'].toDouble(),
-      status: JobStatus.values.byName(json['status']),
-      userId: json['userId'],
+      // Backend uses budgetMax, Flutter uses initialPrice
+      initialPrice: (json['budgetMax'] ?? json['initialPrice'])?.toDouble() ?? 0.0,
+      // Backend uses UPPERCASE status, Flutter uses lowercase
+      status: _mapStatus(json['status']),
+      // Backend uses clientId, Flutter uses userId
+      userId: json['clientId'] ?? json['userId'] ?? '',
       category: json['category'],
       createdAt: DateTime.parse(json['createdAt']),
-      scheduledDate: json['scheduledDate'] != null
-          ? DateTime.parse(json['scheduledDate'])
-          : null,
+      // Backend uses scheduledStart, Flutter uses scheduledDate
+      scheduledDate: json['scheduledStart'] != null
+          ? DateTime.parse(json['scheduledStart'])
+          : (json['scheduledDate'] != null
+              ? DateTime.parse(json['scheduledDate'])
+              : null),
       images: json['images'] != null ? List<String>.from(json['images']) : null,
-      location: json['location'],
+      location: location.isNotEmpty ? location : json['location'],
     );
   }
 
+  /// Map backend status (UPPERCASE) to Flutter JobStatus enum (lowercase)
+  static JobStatus _mapStatus(String? status) {
+    if (status == null) return JobStatus.pending;
+    try {
+      // Try direct lowercase match first
+      return JobStatus.values.byName(status.toLowerCase());
+    } catch (e) {
+      // Fallback for unknown statuses
+      return JobStatus.pending;
+    }
+  }
+
   Map<String, dynamic> toJson() {
+    // Parse location string back to city and governorate
+    final locationParts = location?.split(',') ?? [];
+    final city = locationParts.isNotEmpty ? locationParts[0].trim() : '';
+    final governorate = locationParts.length > 1 ? locationParts[1].trim() : city;
+
     return {
       'id': id,
+      'clientId': userId, // Backend expects clientId
       'title': title,
       'description': description,
-      'initialPrice': initialPrice,
-      'status': status.name,
-      'userId': userId,
-      'category': category,
-      'createdAt': createdAt.toIso8601String(),
-      'scheduledDate': scheduledDate?.toIso8601String(),
+      // Backend expects budgetMin and budgetMax (calculate min as 80% of max)
+      'budgetMin': (initialPrice * 0.8).toDouble(),
+      'budgetMax': initialPrice,
+      'category': category?.toUpperCase(), // Backend expects UPPERCASE
+      'status': status.name.toUpperCase(), // Backend expects UPPERCASE enum
+      'city': city,
+      'governorate': governorate,
+      'scheduledStart': scheduledDate?.toIso8601String(), // Backend uses scheduledStart
       'images': images,
-      'location': location,
+      'createdAt': createdAt.toIso8601String(),
     };
   }
 }

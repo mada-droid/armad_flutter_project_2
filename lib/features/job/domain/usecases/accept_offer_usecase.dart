@@ -5,7 +5,7 @@ class AcceptOfferUseCase {
 
   AcceptOfferUseCase({required this.repository});
 
-  Future<void> call(String offerId) async {
-    await repository.acceptOffer(offerId);
+  Future<void> call(String bidId) async {
+    await repository.acceptBid(bidId);
   }
 }

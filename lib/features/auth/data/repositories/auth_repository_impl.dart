@@ -9,13 +9,13 @@ class AuthRepositoryImpl implements AuthRepository {
   AuthRepositoryImpl({required this.remoteDataSource});
 
   @override
-  Future<User> login(String email, String password) async {
-    return await remoteDataSource.login(email, password);
+  Future<User> login(String phoneNumber, String password) async {
+    return await remoteDataSource.login(phoneNumber, password);
   }
 
   @override
-  Future<User> signup(String email, String password, String name, UserType userType) async {
-    return await remoteDataSource.signup(email, password, name, userType);
+  Future<User> signup(String phoneNumber, String email, String password, String fullName, UserType userType) async {
+    return await remoteDataSource.signup(phoneNumber, email, password, fullName, userType);
   }
 
   @override
@@ -33,5 +33,15 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<bool> isLoggedIn() async {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getString('access_token') != null;
+  }
+
+  @override
+  Future<void> sendOtp(String phoneNumber) async {
+    return await remoteDataSource.sendOtp(phoneNumber);
+  }
+
+  @override
+  Future<bool> verifyOtp(String phoneNumber, String otp) async {
+    return await remoteDataSource.verifyOtp(phoneNumber, otp);
   }
 }

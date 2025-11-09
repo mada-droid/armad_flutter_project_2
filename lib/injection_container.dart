@@ -1,7 +1,5 @@
-import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 // Core
@@ -14,6 +12,8 @@ import 'features/auth/domain/repositories/auth_repository.dart';
 import 'features/auth/domain/usecases/login_usecase.dart';
 import 'features/auth/domain/usecases/signup_usecase.dart';
 import 'features/auth/domain/usecases/logout_usecase.dart';
+import 'features/auth/domain/usecases/send_otp_usecase.dart';
+import 'features/auth/domain/usecases/verify_otp_usecase.dart';
 import 'features/auth/presentation/bloc/auth_bloc.dart';
 
 // Job
@@ -44,7 +44,8 @@ import 'features/user/domain/usecases/upload_profile_image_usecase.dart';
 import 'features/user/presentation/bloc/user_bloc.dart';
 
 // Notification
-import 'features/notification/data/datasources/notification_remote_datasource.dart';
+import 'features/notification/data/datasources/notification_datasource.dart';
+import 'features/notification/data/datasources/mock_notification_datasource.dart';
 import 'features/notification/data/repositories/notification_repository_impl.dart';
 import 'features/notification/domain/repositories/notification_repository.dart';
 import 'features/notification/domain/usecases/get_notifications_usecase.dart';
@@ -77,8 +78,9 @@ Future<void> init() async {
   final apiClient = ApiClient();
   sl.registerLazySingleton(() => apiClient.dio);
 
-  final firebaseMessaging = FirebaseMessaging.instance;
-  sl.registerLazySingleton(() => firebaseMessaging);
+  // Skip Firebase Messaging initialization for now (requires Firebase configuration)
+  // final firebaseMessaging = FirebaseMessaging.instance;
+  // sl.registerLazySingleton(() => firebaseMessaging);
 
   final localNotifications = FlutterLocalNotificationsPlugin();
   sl.registerLazySingleton(() => localNotifications);
@@ -88,11 +90,15 @@ Future<void> init() async {
         loginUseCase: sl(),
         signupUseCase: sl(),
         logoutUseCase: sl(),
+        sendOtpUseCase: sl(),
+        verifyOtpUseCase: sl(),
       ));
 
   sl.registerLazySingleton(() => LoginUseCase(repository: sl()));
   sl.registerLazySingleton(() => SignupUseCase(repository: sl()));
   sl.registerLazySingleton(() => LogoutUseCase(repository: sl()));
+  sl.registerLazySingleton(() => SendOtpUseCase(repository: sl()));
+  sl.registerLazySingleton(() => VerifyOtpUseCase(repository: sl()));
 
   sl.registerLazySingleton<AuthRepository>(
     () => AuthRepositoryImpl(remoteDataSource: sl()),
@@ -106,7 +112,7 @@ Future<void> init() async {
   sl.registerFactory(() => JobBloc(
         postJobUseCase: sl(),
         getJobsUseCase: sl(),
-        acceptOfferUseCase: sl(),
+        acceptBidUseCase: sl(),
       ));
 
   sl.registerLazySingleton(() => PostJobUseCase(repository: sl()));
@@ -173,11 +179,10 @@ Future<void> init() async {
     () => NotificationRepositoryImpl(remoteDataSource: sl()),
   );
 
+  // Use mock notification datasource (Firebase not configured)
   sl.registerLazySingleton<NotificationRemoteDataSource>(
-    () => NotificationRemoteDataSourceImpl(
-      client: sl(), // CHANGED TO 'client'
-      firebaseMessaging: sl(),
-      localNotifications: sl(),
+    () => MockNotificationRemoteDataSource(
+      client: sl(),
     ),
   );
 

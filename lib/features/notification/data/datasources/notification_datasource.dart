@@ -15,12 +15,12 @@ abstract class NotificationRemoteDataSource {
 }
 
 class NotificationRemoteDataSourceImpl implements NotificationRemoteDataSource {
-  final Dio dio;
+  final Dio client;
   final FirebaseMessaging firebaseMessaging;
   final FlutterLocalNotificationsPlugin localNotifications;
 
   NotificationRemoteDataSourceImpl({
-    required this.dio,
+    required this.client,
     required this.firebaseMessaging,
     required this.localNotifications,
   });
@@ -73,7 +73,7 @@ class NotificationRemoteDataSourceImpl implements NotificationRemoteDataSource {
   @override
   Future<void> sendTokenToServer(String token) async {
     try {
-      await dio.post('/notifications/register-device', data: {'token': token});
+      await client.post('/notifications/register-device', data: {'token': token});
     } catch (e) {
       print('Error sending token: $e');
     }
@@ -81,7 +81,7 @@ class NotificationRemoteDataSourceImpl implements NotificationRemoteDataSource {
 
   @override
   Future<List<NotificationModel>> getNotifications() async {
-    final response = await dio.get(ApiConstants.notifications);
+    final response = await client.get(ApiConstants.notifications);
     return (response.data as List)
         .map((json) => NotificationModel.fromJson(json))
         .toList();
@@ -89,14 +89,14 @@ class NotificationRemoteDataSourceImpl implements NotificationRemoteDataSource {
 
   @override
   Future<void> markAsRead(String notificationId) async {
-    await dio.put(
+    await client.put(
       ApiConstants.markAsRead.replaceAll('{id}', notificationId),
     );
   }
 
   @override
   Future<void> markAllAsRead() async {
-    await dio.put('${ApiConstants.notifications}/mark-all-read');
+    await client.put('${ApiConstants.notifications}/mark-all-read');
   }
 
   @override

@@ -2,7 +2,7 @@ import 'package:dio/dio.dart';
 import '../../../../core/api/api_constants.dart';
 import '../../../../core/mock/mock_data_service.dart';
 import '../models/job_model.dart';
-import '../models/offer_model.dart';
+import '../models/bid_model.dart';
 import '../../domain/entities/job.dart';
 
 abstract class JobRemoteDataSource {
@@ -10,14 +10,14 @@ abstract class JobRemoteDataSource {
   Future<List<JobModel>> getJobs({String? category, JobStatus? status});
   Future<JobModel> getJobById(String id);
   Future<void> updateJob(JobModel job);
-  Future<List<OfferModel>> getOffersForJob(String jobId);
-  Future<OfferModel> submitOffer(OfferModel offer);
-  Future<void> acceptOffer(String offerId);
+  Future<List<BidModel>> getBidsForJob(String jobId);
+  Future<BidModel> submitBid(BidModel bid);
+  Future<void> acceptBid(String bidId);
 }
 
 class JobRemoteDataSourceImpl implements JobRemoteDataSource {
   final Dio dio;
-  final bool useMockData = true; // SET TO FALSE WHEN BACKEND IS READY
+  final bool useMockData = false; // BACKEND INTEGRATION COMPLETE
 
   JobRemoteDataSourceImpl({required this.dio});
 
@@ -92,49 +92,50 @@ class JobRemoteDataSourceImpl implements JobRemoteDataSource {
   }
 
   @override
-  Future<List<OfferModel>> getOffersForJob(String jobId) async {
+  Future<List<BidModel>> getBidsForJob(String jobId) async {
     if (useMockData) {
       await Future.delayed(const Duration(milliseconds: 500));
-      
-      final offers = MockDataService.getOffersByJobId(jobId);
-      return offers.map((json) => OfferModel.fromJson(json)).toList();
+
+      final bids = MockDataService.getOffersByJobId(jobId); // Mock still uses "offers"
+      return bids.map((json) => BidModel.fromJson(json)).toList();
     }
 
-    final response = await dio.get('${ApiConstants.offers}?jobId=$jobId');
-    return (response.data as List).map((json) => OfferModel.fromJson(json)).toList();
+    // Backend uses /job-bids endpoint
+    final response = await dio.get('${ApiConstants.bids}?jobId=$jobId');
+    return (response.data as List).map((json) => BidModel.fromJson(json)).toList();
   }
 
   @override
-  Future<OfferModel> submitOffer(OfferModel offer) async {
+  Future<BidModel> submitBid(BidModel bid) async {
     if (useMockData) {
       await Future.delayed(const Duration(seconds: 1));
-      
-      final newOffer = {
-        'id': 'offer${MockDataService.mockOffers.length + 1}',
-        ...offer.toJson(),
+
+      final newBid = {
+        'id': 'bid${MockDataService.mockOffers.length + 1}',
+        ...bid.toJson(),
         'createdAt': DateTime.now().toIso8601String(),
       };
-      
-      MockDataService.mockOffers.add(newOffer);
-      return OfferModel.fromJson(newOffer);
+
+      MockDataService.mockOffers.add(newBid); // Mock still uses "offers"
+      return BidModel.fromJson(newBid);
     }
 
-    final response = await dio.post(ApiConstants.submitOffer, data: offer.toJson());
-    return OfferModel.fromJson(response.data);
+    final response = await dio.post(ApiConstants.submitBid, data: bid.toJson());
+    return BidModel.fromJson(response.data);
   }
 
   @override
-  Future<void> acceptOffer(String offerId) async {
+  Future<void> acceptBid(String bidId) async {
     if (useMockData) {
       await Future.delayed(const Duration(milliseconds: 500));
-      
-      final index = MockDataService.mockOffers.indexWhere((o) => o['id'] == offerId);
+
+      final index = MockDataService.mockOffers.indexWhere((o) => o['id'] == bidId);
       if (index != -1) {
         MockDataService.mockOffers[index]['status'] = 'accepted';
       }
       return;
     }
 
-    await dio.post(ApiConstants.acceptOffer.replaceAll('{id}', offerId));
+    await dio.post(ApiConstants.acceptBid.replaceAll('{id}', bidId));
   }
 }

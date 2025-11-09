@@ -14,12 +14,14 @@ class ReviewRemoteDataSourceImpl implements ReviewRemoteDataSource {
 
   @override
   Future<void> submitReview(ReviewModel review) async {
-    await dio.post(ApiConstants.submitReview, data: review.toJson());
+    // Backend uses /ratings endpoint instead of /reviews
+    await dio.post(ApiConstants.submitRating, data: review.toJson());
   }
 
   @override
   Future<List<ReviewModel>> getReviews(String userId) async {
-    final response = await dio.get('${ApiConstants.reviews}?userId=$userId');
+    // Backend uses /ratings endpoint instead of /reviews
+    final response = await dio.get('${ApiConstants.ratings}?userId=$userId');
     return (response.data as List)
         .map((json) => ReviewModel.fromJson(json))
         .toList();

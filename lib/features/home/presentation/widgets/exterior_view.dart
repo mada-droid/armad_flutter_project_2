@@ -4,9 +4,13 @@ import '../../../../core/widgets/glass_button.dart';
 
 class ExteriorView extends StatelessWidget {
   final VoidCallback onIndoorSelected;
+  final VoidCallback onOutdoorSelected;
 
-  const ExteriorView({Key? key, required this.onIndoorSelected})
-      : super(key: key);
+  const ExteriorView({
+    Key? key,
+    required this.onIndoorSelected,
+    required this.onOutdoorSelected,
+  }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -156,13 +160,7 @@ class ExteriorView extends StatelessWidget {
                   Expanded(
                     child: GlassButton(
                       text: 'Outdoors',
-                      onPressed: () {
-                        Navigator.pushNamed(
-                          context,
-                          Routes.browseServices,
-                          arguments: {'isIndoor': false},
-                        );
-                      },
+                      onPressed: onOutdoorSelected,
                       icon: Icons.yard_outlined,
                     ),
                   ),
